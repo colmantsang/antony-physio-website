@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home exercise library</title>
+<meta name="claude:search" content="A patient exercise library from a physiotherapist. Patients browse exercises by body area and level, read steps and form cues, and watch videos. The clinician can pick exercises and copy a link that shows only those, and edit the library in the page. Looks like a clean clinic website with a deep blue header and exercise cards.">
+<meta name="description" content="Home exercise library with steps, form cues and videos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1622);--soft:light-dark(#eef3f8,#16212f);--card:light-dark(#ffffff,#152030);
+--ink:light-dark(#122033,#e8eef5);--mute:light-dark(#526177,#a4b1c2);--line:light-dark(#d7e0ea,#28384c);
+--deep:#13365c;--deep2:#0f2b4a;--onDeep:#f2f7fc;--acc:#ff6b4a;--accInk:light-dark(#c2401f,#ff8a6e);
+--b1:light-dark(#e3f2ea,#173327);--b1i:light-dark(#1c6b45,#8fd6b0);
+--b2:light-dark(#fff1d9,#3a2c12);--b2i:light-dark(#8a5a00,#f2c46e);
+--b3:light-dark(#fde4df,#3d1f19);--b3i:light-dark(#a63a22,#ff9d85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--accInk)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header.top{background:var(--deep);color:var(--onDeep)}
+nav.bar{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:16px 0}
+.brand{font-weight:800;font-size:19px;color:var(--onDeep);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+nav.bar .links{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+nav.bar .links a{color:var(--onDeep);text-decoration:none;font-weight:600;opacity:.9;padding:10px 0}
+nav.bar .links a:hover{opacity:1;text-decoration:underline}
+.hero{padding:28px 0 44px;max-width:760px}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800}
+.hero p{font-size:18px;max-width:34em;margin:0 0 22px;opacity:.92}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid transparent;font:inherit;font-weight:600;font-size:16px;line-height:1.2;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--acc);color:#1b0b05}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn.line{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn.line:hover{border-color:var(--mute)}
+.btn.danger{background:transparent;color:var(--accInk);border-color:var(--line)}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:15px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.safety{background:var(--deep2);color:var(--onDeep);font-size:15px}
+.safety .wrap{padding-top:12px;padding-bottom:12px}
+main{padding:28px 0 56px}
+.program{background:var(--b2);color:var(--ink);border-radius:14px;padding:18px 20px;margin-bottom:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.program h2{margin:0;font-size:22px;line-height:1.2}
+.program p{margin:2px 0 0;color:var(--mute)}
+.program .grow{flex:1 1 260px}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input,.tools select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.tools input{flex:1 1 240px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:var(--onDeep)}
+.count{color:var(--mute);font-size:15px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.card h3{margin:0;font-size:20px;line-height:1.2}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.lv-Beginner{background:var(--b1);color:var(--b1i)}
+.lv-Intermediate{background:var(--b2);color:var(--b2i)}
+.lv-Advanced{background:var(--b3);color:var(--b3i)}
+.dose{font-weight:700;font-size:17px}
+.card h4{margin:6px 0 2px;font-size:14px;color:var(--mute);font-weight:700}
+.card ol,.card ul{margin:0;padding-left:22px}
+.card li{margin:3px 0}
+.vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.vid.tall{aspect-ratio:9/16;max-height:520px;margin:0 auto;width:auto}
+.vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.novid{border:1.5px dashed var(--line);border-radius:12px;padding:12px;color:var(--mute);font-size:14px;text-align:center}
+.cardfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.pick{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:44px}
+.pick input{width:22px;height:22px;accent-color:var(--acc)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:16px}
+section.band{padding:48px 0;border-top:1.5px solid var(--line)}
+section.band h2{font-size:clamp(28px,3.6vw,38px);line-height:1.1;margin:0 0 10px}
+section.band .lead{font-size:18px;color:var(--mute);max-width:40em;margin:0 0 26px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.box{background:var(--soft);border-radius:16px;padding:20px}
+.box h3{margin:0 0 8px;font-size:19px}
+.box ul{margin:0;padding-left:20px}
+.blank{display:inline-block;min-width:9em;border-bottom:1.5px solid var(--mute);color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+footer{background:var(--deep);color:var(--onDeep);padding:30px 0;font-size:15px}
+footer .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer button.linkish{background:none;border:0;color:var(--onDeep);opacity:.8;font:inherit;font-weight:600;font-size:15px;text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+/* clinician bar */
+.edit{position:sticky;bottom:0;z-index:20;background:var(--deep2);color:var(--onDeep);border-top:3px solid var(--acc)}
+.edit .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-top:12px;padding-bottom:12px}
+.edit .msg{flex:1 1 220px;font-size:15px}
+.edit .btn.line{background:transparent;color:var(--onDeep);border-color:rgba(255,255,255,.45)}
+.linkout{display:flex;gap:8px;flex:1 1 100%;flex-wrap:wrap}
+.linkout input{flex:1 1 260px;font:inherit;font-size:15px;min-height:44px;padding:8px 12px;border-radius:10px;border:0}
+.hidden{display:none!important}
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(8,18,30,.6)}
+dialog form{padding:22px;display:grid;gap:14px}
+dialog h2{margin:0;font-size:24px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+label.f span{font-weight:400;color:var(--mute);font-size:14px}
+dialog input,dialog select,dialog textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+dialog textarea{min-height:96px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.err{color:var(--accInk);font-weight:600;font-size:15px;margin:0}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:50;max-width:calc(100vw - 32px)}
+@media print{header.top nav .links,.safety,.tools,.chips,.cardfoot,section.band,footer,.edit,.program .btn{display:none!important}.vid,.novid{display:none}.card{break-inside:avoid}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <nav class="bar" aria-label="Main">
+      <a class="brand" href="#">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#ff6b4a"/><circle cx="17" cy="9.5" r="3.2" fill="#13365c"/><path d="M10 15.5h14M17 13.5v8l-4.5 6.5M17 21.5l4.5 6.5" stroke="#13365c" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+        <span id="clinicName">Antony Yang Physiotherapy</span>
+      </a>
+      <div class="links">
+        <a href="#library">Exercises</a>
+        <a href="#how">How to use</a>
+        <a href="#referrals">Referrals</a>
+      </div>
+    </nav>
+    <div class="hero">
+      <div>
+        <h1>Your home exercises, explained and on video</h1>
+        <p>Find the exercises your physiotherapist recommends, with clear steps, form cues and a short video for each one. No account needed.</p>
+        <a class="btn pri" href="#library">Browse exercises</a>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="safety"><div class="wrap">Stop any exercise that causes sharp or worsening pain, numbness or dizziness, and contact your physiotherapist. These exercises do not replace an assessment.</div></div>
+
+<main id="library">
+  <div class="wrap">
+    <div id="program" class="program hidden" role="region" aria-label="Your program">
+      <div class="grow">
+        <h2>Your exercise program</h2>
+        <p id="programInfo">Showing the exercises your physiotherapist chose for you.</p>
+      </div>
+      <button class="btn line sm" type="button" id="printBtn">Print</button>
+      <button class="btn line sm" type="button" id="showAll">Show all exercises</button>
+    </div>
+    <div id="filters">
+      <div class="tools">
+        <input id="q" type="search" placeholder="Search exercises, e.g. shoulder or squat" aria-label="Search exercises">
+        <select id="lv" aria-label="Level">
+          <option value="">All levels</option>
+          <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+        </select>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Body area"></div>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>How to use your exercises</h2>
+    <p class="lead">Your physiotherapist may send you a link that shows only your exercises. Keep it handy, or bookmark it on your phone.</p>
+    <div class="cols">
+      <div class="box"><h3>Follow your own dose</h3><p>The sets and reps shown are general starting points. If your physiotherapist gave you different numbers, use theirs.</p></div>
+      <div class="box"><h3>Watch first, then move</h3><p>Play the video once before you start. Read the form cues, then try a few slow repetitions.</p></div>
+      <div class="box"><h3>Mild effort is normal</h3><p>Some stretch or muscle effort is expected. Sharp, lasting or increasing pain is a sign to stop and check in.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="referrals">
+  <div class="wrap">
+    <h2>Referrals</h2>
+    <p class="lead">For doctors and other health professionals referring a patient. Please do not send health information through this website.</p>
+    <div class="cols">
+      <div class="box">
+        <h3>Who we see</h3>
+        <ul><li>Conditions: <span class="blank">&nbsp;</span></li><li>Ages: <span class="blank">&nbsp;</span></li><li>Funding accepted: <span class="blank">&nbsp;</span></li></ul>
+      </div>
+      <div class="box">
+        <h3>How to refer</h3>
+        <ul><li>Phone: <span class="blank">&nbsp;</span></li><li>Fax: <span class="blank">&nbsp;</span></li><li>Secure email: <span class="blank">&nbsp;</span></li></ul>
+      </div>
+      <div class="box">
+        <h3>What to include</h3>
+        <ul><li>Patient name, date of birth and contact number</li><li>Reason for referral and relevant history</li><li>Any precautions or imaging results</li><li>Your name and contact details</li></ul>
+      </div>
+    </div>
+    <p class="note">Blanks are for the clinic to fill in before going live.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap row">
+    <span>&copy; <span id="yr"></span> Antony Yang Physiotherapy. General information only, not medical advice.</span>
+    <button class="linkish" type="button" id="editToggle">Clinician: edit this library</button>
+  </div>
+</footer>
+
+<div class="edit hidden" id="editBar" role="region" aria-label="Clinician tools">
+  <div class="wrap">
+    <div class="msg" id="editMsg">Clinician mode. Tick exercises to build a patient link, or add and edit exercises.</div>
+    <button class="btn pri sm" type="button" id="addBtn">Add exercise</button>
+    <button class="btn line sm" type="button" id="dlBtn">Download updated file</button>
+    <button class="btn line sm" type="button" id="exitBtn">Exit</button>
+    <div class="linkout hidden" id="linkOut">
+      <input id="linkField" readonly aria-label="Patient link">
+      <button class="btn pri sm" type="button" id="copyLink">Copy link</button>
+      <button class="btn line sm" type="button" id="openLink">Preview</button>
+      <button class="btn line sm" type="button" id="clearSel">Clear</button>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <form id="frm" method="dialog">
+    <h2 id="dlgTitle">Add exercise</h2>
+    <label class="f">Name<input id="fN" required maxlength="80"></label>
+    <div class="two">
+      <label class="f">Body area<input id="fA" required list="areas" maxlength="40"><datalist id="areas"></datalist></label>
+      <label class="f">Level<select id="fL"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+    </div>
+    <label class="f">Sets and reps<input id="fD" maxlength="120" placeholder="2 sets of 10, hold 5 sec"></label>
+    <label class="f">Steps <span>One per line</span><textarea id="fS"></textarea></label>
+    <label class="f">Form cues <span>One per line</span><textarea id="fC"></textarea></label>
+    <label class="f">Video link <span>YouTube, Vimeo or a direct .mp4 link, starting with https://</span><input id="fV" type="url" placeholder="https://youtu.be/..."></label>
+    <p class="err hidden" id="fErr"></p>
+    <div class="acts">
+      <button class="btn line" type="button" id="cancelBtn">Cancel</button>
+      <button class="btn pri" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDlg">
+  <form method="dialog">
+    <h2>Delete this exercise?</h2>
+    <p id="confirmText"></p>
+    <p class="note">Patient links that include it will simply stop showing it.</p>
+    <div class="acts">
+      <button class="btn line" value="no">Keep it</button>
+      <button class="btn pri" value="yes">Delete</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="copyDlg">
+  <form method="dialog">
+    <h2>Copy the updated file</h2>
+    <p>This browser blocked the download. Copy the text below into a file named <b>index.html</b>, then upload it to your host.</p>
+    <textarea id="copyArea" readonly style="min-height:200px;font-size:13px"></textarea>
+    <div class="acts">
+      <button class="btn line" type="button" id="copyHtml">Copy</button>
+      <button class="btn pri" value="ok">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<script id="data" type="application/json">
+[
+{"id":1,"n":"Chin tuck","a":"Neck","l":"Beginner","d":"2 sets of 10, hold 5 sec","s":["Sit or stand tall with shoulders relaxed.","Gently draw your chin straight back, making a double chin.","Hold, then slowly relax."],"c":["Keep your eyes level, do not nod down.","Move only your head, not your shoulders."],"v":"","f":""},
+{"id":2,"n":"Upper trapezius stretch","a":"Neck","l":"Beginner","d":"3 holds of 30 sec each side","s":["Sit tall and hold the edge of the chair with your right hand.","Tilt your left ear toward your left shoulder.","Use your left hand to add light pressure if comfortable."],"c":["Keep the shoulder you are stretching down.","Breathe slowly through the stretch."],"v":"","f":""},
+{"id":3,"n":"Shoulder blade squeeze","a":"Shoulder","l":"Beginner","d":"2 sets of 12, hold 3 sec","s":["Sit or stand with arms by your sides.","Squeeze your shoulder blades back and down.","Hold, then release slowly."],"c":["Do not shrug toward your ears.","Keep your ribs down, avoid arching your back."],"v":"","f":""},
+{"id":4,"n":"Band external rotation","a":"Shoulder","l":"Intermediate","d":"3 sets of 12","s":["Hold a resistance band with elbows bent to 90 degrees at your sides.","Rotate your forearms outward, stretching the band.","Return slowly to the start."],"c":["Keep elbows tucked against your sides.","Slow on the way back in."],"v":"","f":""},
+{"id":5,"n":"Wall slide","a":"Shoulder","l":"Intermediate","d":"2 sets of 10","s":["Stand with your back and forearms against a wall.","Slide your arms up the wall as far as comfortable.","Slide back down with control."],"c":["Keep your lower back against the wall.","Stop before pain, not after."],"v":"","f":""},
+{"id":6,"n":"Pelvic tilt","a":"Lower back","l":"Beginner","d":"2 sets of 10","s":["Lie on your back with knees bent and feet flat.","Flatten your lower back into the floor by tightening your stomach.","Relax back to neutral."],"c":["Small, gentle movement.","Keep breathing, do not hold your breath."],"v":"","f":""},
+{"id":7,"n":"Cat and camel","a":"Lower back","l":"Beginner","d":"10 slow repetitions","s":["Start on hands and knees.","Round your back up toward the ceiling.","Then let your back sag gently as you lift your head."],"c":["Move slowly through the whole range.","Hands under shoulders, knees under hips."],"v":"","f":""},
+{"id":8,"n":"Bird dog","a":"Lower back","l":"Intermediate","d":"2 sets of 8 each side, hold 3 sec","s":["Start on hands and knees.","Reach one arm forward and the opposite leg back.","Hold, return, and switch sides."],"c":["Keep your hips level, as if balancing a cup on your back.","Reach long rather than high."],"v":"","f":""},
+{"id":9,"n":"Glute bridge","a":"Hip","l":"Beginner","d":"3 sets of 10, hold 3 sec","s":["Lie on your back with knees bent and feet hip width apart.","Squeeze your buttocks and lift your hips.","Lower slowly."],"c":["Push through your heels.","Make a straight line from shoulders to knees."],"v":"","f":""},
+{"id":10,"n":"Clamshell","a":"Hip","l":"Beginner","d":"2 sets of 15 each side","s":["Lie on your side with hips and knees bent.","Keeping feet together, lift your top knee.","Lower slowly."],"c":["Do not roll your hips backward.","Feel it at the side of your hip."],"v":"","f":""},
+{"id":11,"n":"Straight leg raise","a":"Knee","l":"Beginner","d":"2 sets of 10 each side","s":["Lie on your back with one knee bent.","Tighten the thigh of the straight leg.","Lift it to the height of the bent knee, then lower."],"c":["Keep the knee fully straight.","Lower slowly over 3 seconds."],"v":"","f":""},
+{"id":12,"n":"Sit to stand","a":"Knee","l":"Intermediate","d":"3 sets of 10","s":["Sit near the front of a firm chair, feet hip width apart.","Lean forward and stand up without using your hands.","Sit back down slowly."],"c":["Knees in line with your toes.","Control the way down."],"v":"","f":""},
+{"id":13,"n":"Split squat","a":"Knee","l":"Advanced","d":"3 sets of 8 each side","s":["Stand in a long stride with one foot forward.","Lower your back knee toward the floor.","Push through the front foot to rise."],"c":["Front knee over the ankle.","Stay tall through your trunk."],"v":"","f":""},
+{"id":14,"n":"Calf raise","a":"Ankle","l":"Beginner","d":"3 sets of 15","s":["Stand holding a counter for balance.","Rise up onto your toes.","Lower slowly."],"c":["Go straight up, not rolling out.","Take 3 seconds to lower."],"v":"","f":""},
+{"id":15,"n":"Single leg balance","a":"Ankle","l":"Intermediate","d":"3 holds of 30 sec each side","s":["Stand near a counter.","Lift one foot and balance on the other.","Touch the counter only if needed."],"c":["Keep a soft bend in the standing knee.","Make it harder by closing your eyes, only if safe."],"v":"","f":""}
+]
+</script>
+
+<script>
+{
+const SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return localStorage.getItem(k) } catch(e){ return null } },
+  set(k,v){ try { localStorage.setItem(k,v) } catch(e){} },
+  del(k){ try { localStorage.removeItem(k) } catch(e){} }
+};
+const LEVELS = ['Beginner','Intermediate','Advanced'];
+
+let base = [];
+try { base = JSON.parse($('data').textContent) } catch(e){ base = [] }
+let list = base;
+let editing = store.get('pt-edit') === '1';
+if (editing) {
+  try { const d = JSON.parse(store.get('pt-draft') || 'null'); if (Array.isArray(d)) list = d } catch(e){}
+}
+let area = '', sel = new Set(), program = null, editId = null;
+
+$('yr').textContent = new Date().getFullYear();
+
+function readHash(){
+  const m = /^#p-([\d-]+)$/.exec(location.hash);
+  program = m ? m[1].split('-').filter(Boolean).map(Number) : null;
+}
+
+function video(v){
+  if (!v || !/^https:\/\//i.test(v)) return '<div class="novid">Video coming soon</div>';
+  let u; try { u = new URL(v) } catch(e){ return '<div class="novid">Video coming soon</div>' }
+  const h = u.hostname.replace(/^www\.|^m\./,'');
+  let id = null, tall = false;
+  if (h === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+  else if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
+    if (u.pathname === '/watch') id = u.searchParams.get('v');
+    else { const m = /^\/(shorts|embed|live)\/([^/?]+)/.exec(u.pathname); if (m){ id = m[2]; tall = m[1] === 'shorts' } }
+  }
+  if (id && /^[\w-]{6,20}$/.test(id))
+    return `<div class="vid${tall?' tall':''}"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="Exercise video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+  if (h === 'vimeo.com' || h === 'player.vimeo.com') {
+    const p = u.pathname.split('/').filter(Boolean);
+    const i = p.findIndex(x => /^\d+$/.test(x));
+    if (i >= 0) {
+      const hash = u.searchParams.get('h') || (p[i+1] && /^[0-9a-f]{6,}$/i.test(p[i+1]) ? p[i+1] : '');
+      return `<div class="vid"><iframe src="https://player.vimeo.com/video/${p[i]}${hash?'?h='+hash:''}" title="Exercise video" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
+    }
+  }
+  if (/\.(mp4|webm|mov)$/i.test(u.pathname))
+    return `<div class="vid"><video src="${esc(u.href)}" controls preload="metadata" playsinline></video></div>`;
+  return `<a class="btn line sm" href="${esc(u.href)}" target="_blank" rel="noopener">Watch video</a>`;
+}
+
+function card(x){
+  const steps = (x.s||[]).map(t => `<li>${esc(t)}</li>`).join('');
+  const cues = (x.c||[]).map(t => `<li>${esc(t)}</li>`).join('');
+  const lv = LEVELS.includes(x.l) ? x.l : 'Beginner';
+  return `<article class="card${sel.has(x.id)?' sel':''}" data-id="${x.id}">
+    <div class="meta"><span class="tag">${esc(x.a)}</span><span class="tag lv-${lv}">${esc(lv)}</span></div>
+    <h3>${esc(x.n)}</h3>
+    ${x.d ? `<div class="dose">${esc(x.d)}</div>` : ''}
+    ${video(x.v)}
+    ${steps ? `<div><h4>Steps</h4><ol>${steps}</ol></div>` : ''}
+    ${cues ? `<div><h4>Form cues</h4><ul>${cues}</ul></div>` : ''}
+    ${editing ? `<div class="cardfoot">
+      <label class="pick"><input type="checkbox" data-act="pick" ${sel.has(x.id)?'checked':''}> Add to patient link</label>
+      <button class="btn line sm" type="button" data-act="edit">Edit</button>
+      <button class="btn danger sm" type="button" data-act="del">Delete</button>
+    </div>` : ''}
+  </article>`;
+}
+
+function render(){
+  readHash();
+  const areas = [...new Set(list.map(x => x.a).filter(Boolean))];
+  if (area && !areas.includes(area)) area = '';
+  $('chips').innerHTML = ['', ...areas].map(a => `<button type="button" class="chip" data-a="${esc(a)}" aria-pressed="${a===area}">${a?esc(a):'All areas'}</button>`).join('');
+  $('areas').innerHTML = areas.map(a => `<option value="${esc(a)}">`).join('');
+
+  let rows;
+  if (program) {
+    const byId = new Map(list.map(x => [x.id, x]));
+    rows = program.map(i => byId.get(i)).filter(Boolean);
+    $('program').classList.remove('hidden');
+    $('filters').classList.add('hidden');
+    $('programInfo').textContent = rows.length
+      ? `${rows.length} exercise${rows.length>1?'s':''} chosen for you by your physiotherapist.`
+      : 'These exercises are no longer in the library. Please contact your physiotherapist.';
+  } else {
+    $('program').classList.add('hidden');
+    $('filters').classList.remove('hidden');
+    const q = $('q').value.trim().toLowerCase(), lv = $('lv').value;
+    rows = list.filter(x => (!area || x.a === area) && (!lv || x.l === lv) &&
+      (!q || [x.n, x.a, x.l, ...(x.s||[]), ...(x.c||[])].join(' ').toLowerCase().includes(q)));
+  }
+  $('count').textContent = program ? '' : `${rows.length} of ${list.length} exercises`;
+  $('grid').innerHTML = rows.length ? rows.map(card).join('') : (program ? '' : '<div class="empty">No exercises match. Try another area or clear the search.</div>');
+
+  $('editBar').classList.toggle('hidden', !editing);
+  $('editToggle').classList.toggle('hidden', editing);
+  updateLink();
+}
+
+function siteBase(){ return location.href.split('#')[0] }
+function updateLink(){
+  const ids = list.map(x => x.id).filter(i => sel.has(i));
+  $('linkOut').classList.toggle('hidden', !ids.length);
+  $('linkField').value = ids.length ? `${siteBase()}#p-${ids.join('-')}` : '';
+  if (editing) $('editMsg').textContent = ids.length
+    ? `${ids.length} exercise${ids.length>1?'s':''} selected for a patient link.`
+    : (isDirty() ? 'You have unsaved changes. Download the updated file to publish them.' : 'Clinician mode. Tick exercises to build a patient link, or add and edit exercises.');
+}
+function isDirty(){ return JSON.stringify(list) !== JSON.stringify(base) }
+function saveDraft(){ if (isDirty()) store.set('pt-draft', JSON.stringify(list)); else store.del('pt-draft') }
+
+function toast(t){
+  const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = t;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
+}
+
+function openForm(x){
+  editId = x ? x.id : null;
+  $('dlgTitle').textContent = x ? 'Edit exercise' : 'Add exercise';
+  $('fN').value = x?.n || ''; $('fA').value = x?.a || area || '';
+  $('fL').value = x?.l || 'Beginner'; $('fD').value = x?.d || '';
+  $('fS').value = (x?.s || []).join('\n'); $('fC').value = (x?.c || []).join('\n');
+  $('fV').value = x?.v || ''; $('fErr').classList.add('hidden');
+  $('dlg').showModal(); $('fN').focus();
+}
+
+/* events */
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; area = b.dataset.a; render() });
+$('q').addEventListener('input', render);
+$('lv').addEventListener('change', render);
+addEventListener('hashchange', () => { render(); scrollTo({top: $('library').offsetTop - 10}) });
+$('showAll').addEventListener('click', () => { area = ''; history.pushState(null, '', siteBase()); render() });
+$('printBtn').addEventListener('click', () => { try { print() } catch(e){} });
+
+$('editToggle').addEventListener('click', () => { editing = true; store.set('pt-edit','1'); render(); toast('Clinician mode on') });
+$('exitBtn').addEventListener('click', () => {
+  editing = false; sel.clear(); store.del('pt-edit');
+  if (!isDirty()) store.del('pt-draft');
+  list = base; render();
+  if (store.get('pt-draft')) toast('Draft kept in this browser. It returns when you edit again.');
+});
+$('addBtn').addEventListener('click', () => openForm(null));
+$('cancelBtn').addEventListener('click', () => $('dlg').close());
+
+$('grid').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = Number(b.closest('.card').dataset.id), x = list.find(y => y.id === id);
+  if (b.dataset.act === 'pick') { b.checked ? sel.add(id) : sel.delete(id); b.closest('.card').classList.toggle('sel', b.checked); updateLink() }
+  else if (b.dataset.act === 'edit') openForm(x);
+  else if (b.dataset.act === 'del') {
+    $('confirmText').textContent = `"${x.n}" will be removed from the library.`;
+    const d = $('confirmDlg'); d.returnValue = '';
+    d.onclose = () => { if (d.returnValue === 'yes') { list = list.filter(y => y.id !== id); sel.delete(id); saveDraft(); render(); toast('Exercise deleted') } };
+    d.showModal();
+  }
+});
+
+$('frm').addEventListener('submit', e => {
+  e.preventDefault();
+  const lines = t => t.split('\n').map(s => s.trim()).filter(Boolean);
+  const v = $('fV').value.trim();
+  if (v && !/^https:\/\//i.test(v)) { $('fErr').textContent = 'The video link must start with https://'; $('fErr').classList.remove('hidden'); return }
+  const rec = { n: $('fN').value.trim(), a: $('fA').value.trim(), l: $('fL').value, d: $('fD').value.trim(), s: lines($('fS').value), c: lines($('fC').value), v, f: '' };
+  if (!rec.n || !rec.a) { $('fErr').textContent = 'Name and body area are needed.'; $('fErr').classList.remove('hidden'); return }
+  if (list === base) list = base.map(x => ({...x}));
+  if (editId != null) { list = list.map(x => x.id === editId ? {...x, ...rec, id: x.id, f: x.f || ''} : x) }
+  else {
+    const used = Math.max(0, ...base.map(x => x.id), ...list.map(x => x.id), Number(store.get('pt-maxid')) || 0);
+    rec.id = used + 1; store.set('pt-maxid', String(rec.id)); list = [...list, {id: rec.id, ...rec}];
+  }
+  saveDraft(); $('dlg').close(); render(); toast(editId != null ? 'Exercise updated' : 'Exercise added');
+});
+
+$('copyLink').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('linkField').value); toast('Link copied') }
+  catch(e){ $('linkField').select(); toast('Press Ctrl+C or Cmd+C to copy') }
+});
+$('openLink').addEventListener('click', () => { location.hash = $('linkField').value.split('#')[1] });
+$('clearSel').addEventListener('click', () => { sel.clear(); render() });
+$('linkField').addEventListener('focus', e => e.target.select());
+
+function buildFile(){
+  const json = '\n[\n' + list.map(x => JSON.stringify(x)).join(',\n') + '\n]\n';
+  const safe = json.replace(/<\//g, '<\\/').replace(/<!-{2}/g, '\\u003c!-' + '-');
+  return SRC.replace(/(<script id="data" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + safe + b);
+}
+$('dlBtn').addEventListener('click', () => {
+  const html = buildFile();
+  let ok = false;
+  try {
+    const url = URL.createObjectURL(new Blob([html], {type: 'text/html'}));
+    const a = document.createElement('a'); a.href = url; a.download = 'index.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000); ok = true;
+  } catch(e){}
+  if (ok && window.top === window.self) {
+    base = list; store.del('pt-draft'); render();
+    toast('Saved index.html. Upload it to your host to publish.');
+  } else {
+    $('copyArea').value = html; $('copyDlg').showModal();
+  }
+});
+$('copyHtml').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('copyArea').value); toast('Copied') }
+  catch(e){ $('copyArea').select(); toast('Press Ctrl+C or Cmd+C to copy') }
+});
+
+render();
+if (program) $('library').scrollIntoView();
+}
+</script>
+</body>
+</html>
