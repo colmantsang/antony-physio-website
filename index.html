@@ -108,6 +108,8 @@ footer button.linkish:hover{color:var(--fg)}
 .edit .msg{flex:1 1 220px;font-size:14px;color:var(--mfg)}
 .linkout{display:flex;gap:8px;flex:1 1 100%;flex-wrap:wrap}
 .linkout input{flex:1 1 260px;font-size:14px;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--input);background:var(--muted);color:var(--fg)}
+.grid.picking .card{cursor:pointer}.grid.picking .card:hover{border-color:var(--ring)}
+#selectBtn[aria-pressed=true]{background:var(--pri);color:var(--pfg);border-color:var(--pri)}
 .hidden{display:none!important}
 .prog .hero{display:none}.prog .alert{margin-top:28px}
 dialog{border:1px solid var(--border);border-radius:12px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--fg);box-shadow:0 20px 50px -12px rgba(0,0,0,.35)}
@@ -167,7 +169,7 @@ dialog textarea{min-height:88px;resize:vertical}
       <button class="btn line sm" type="button" id="printBtn">Print</button>
       <button class="btn line sm" type="button" id="showAll">Show all exercises</button>
     </div>
-    <div class="shead" id="libHead"><h2>Exercise library</h2></div>
+    <div class="shead" id="libHead"><h2>Exercise library</h2><button class="btn line sm" type="button" id="selectBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Select and share</button></div>
     <div id="filters">
       <div class="tools">
         <input id="q" type="search" placeholder="Search exercises, e.g. shoulder or squat" aria-label="Search exercises">
@@ -220,6 +222,18 @@ dialog textarea{min-height:88px;resize:vertical}
   </div>
 </footer>
 
+<div class="edit hidden" id="shareBar" role="region" aria-label="Share selected exercises">
+  <div class="wrap">
+    <div class="msg" id="shareMsg">Tap cards to select them.</div>
+    <button class="btn line sm" type="button" id="shareDone">Done</button>
+    <div class="linkout hidden" id="shareOut">
+      <input id="shareField" readonly aria-label="Share link">
+      <button class="btn pri sm" type="button" id="shareCopy">Copy link</button>
+      <button class="btn line sm" type="button" id="sharePreview">Preview</button>
+      <button class="btn line sm" type="button" id="shareClear">Clear</button>
+    </div>
+  </div>
+</div>
 <div class="edit hidden" id="editBar" role="region" aria-label="Clinician tools">
   <div class="wrap">
     <div class="msg" id="editMsg">Clinician mode. Tick exercises to build a patient link, or add and edit exercises.</div>
@@ -318,7 +332,7 @@ let editing = store.get('pt-edit') === '1';
 if (editing) {
   try { const d = JSON.parse(store.get('pt-draft') || 'null'); if (Array.isArray(d)) list = d } catch(e){}
 }
-let area = '', sel = new Set(), program = null, editId = null;
+let picking = false, area = '', sel = new Set(), program = null, editId = null;
 
 $('yr').textContent = new Date().getFullYear();
 
@@ -362,6 +376,7 @@ function card(x){
     ${video(x.v)}
     ${steps ? `<div><h4>Steps</h4><ol>${steps}</ol></div>` : ''}
     ${cues ? `<div><h4>Form cues</h4><ul>${cues}</ul></div>` : ''}
+    ${picking && !editing ? `<div class="cardfoot"><label class="pick"><input type="checkbox" data-act="pick" ${sel.has(x.id)?'checked':''}> Select</label></div>` : ''}
     ${editing ? `<div class="cardfoot">
       <label class="pick"><input type="checkbox" data-act="pick" ${sel.has(x.id)?'checked':''}> Add to patient link</label>
       <button class="btn line sm" type="button" data-act="edit">Edit</button>
@@ -398,6 +413,10 @@ function render(){
   $('grid').innerHTML = rows.length ? rows.map(card).join('') : (program ? '' : '<div class="empty">No exercises match. Try another area or clear the search.</div>');
 
   $('editBar').classList.toggle('hidden', !editing);
+  $('shareBar').classList.toggle('hidden', !picking || editing || !!program);
+  $('selectBtn').classList.toggle('hidden', editing);
+  $('selectBtn').setAttribute('aria-pressed', picking);
+  $('grid').classList.toggle('picking', picking && !editing);
   $('editToggle').classList.toggle('hidden', editing);
   updateLink();
 }
@@ -407,6 +426,9 @@ function updateLink(){
   const ids = list.map(x => x.id).filter(i => sel.has(i));
   $('linkOut').classList.toggle('hidden', !ids.length);
   $('linkField').value = ids.length ? `${siteBase()}#p-${ids.join('-')}` : '';
+  $('shareOut').classList.toggle('hidden', !ids.length);
+  $('shareField').value = $('linkField').value;
+  $('shareMsg').textContent = ids.length ? `${ids.length} exercise${ids.length>1?'s':''} selected. Copy the link to share just these.` : 'Tap cards to select the exercises you want to share.';
   if (editing) $('editMsg').textContent = ids.length
     ? `${ids.length} exercise${ids.length>1?'s':''} selected for a patient link.`
     : (isDirty() ? 'You have unsaved changes. Download the updated file to publish them.' : 'Clinician mode. Tick exercises to build a patient link, or add and edit exercises.');
@@ -430,13 +452,23 @@ function openForm(x){
 }
 
 /* events */
+$('selectBtn').addEventListener('click', () => { picking = !picking; if (!picking) sel.clear(); render() });
+$('shareDone').addEventListener('click', () => { picking = false; sel.clear(); render() });
+$('shareClear').addEventListener('click', () => { sel.clear(); render() });
+$('shareCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('shareField').value); toast('Link copied') }
+  catch(e){ $('shareField').select(); toast('Press Ctrl+C or Cmd+C to copy') }
+});
+$('sharePreview').addEventListener('click', () => { location.hash = $('shareField').value.split('#')[1] });
+$('shareField').addEventListener('focus', e => e.target.select());
+
 $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; area = b.dataset.a; render() });
 $('q').addEventListener('input', render);
 addEventListener('hashchange', () => { render(); scrollTo({top: $('library').offsetTop - 10}) });
 $('showAll').addEventListener('click', () => { area = ''; history.pushState(null, '', siteBase()); render() });
 $('printBtn').addEventListener('click', () => { try { print() } catch(e){} });
 
-$('editToggle').addEventListener('click', () => { editing = true; store.set('pt-edit','1'); render(); toast('Clinician mode on') });
+$('editToggle').addEventListener('click', () => { editing = true; picking = false; store.set('pt-edit','1'); render(); toast('Clinician mode on') });
 $('exitBtn').addEventListener('click', () => {
   editing = false; sel.clear(); store.del('pt-edit');
   if (!isDirty()) store.del('pt-draft');
@@ -447,6 +479,11 @@ $('addBtn').addEventListener('click', () => openForm(null));
 $('cancelBtn').addEventListener('click', () => $('dlg').close());
 
 $('grid').addEventListener('click', e => {
+  if (picking && !editing && !e.target.closest('[data-act],a,video,iframe')) {
+    const c = e.target.closest('.card'); if (!c) return;
+    const cb = c.querySelector('[data-act=pick]'); cb.checked = !cb.checked;
+    const id = Number(c.dataset.id); cb.checked ? sel.add(id) : sel.delete(id); c.classList.toggle('sel', cb.checked); updateLink(); return;
+  }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const id = Number(b.closest('.card').dataset.id), x = list.find(y => y.id === id);
   if (b.dataset.act === 'pick') { b.checked ? sel.add(id) : sel.delete(id); b.closest('.card').classList.toggle('sel', b.checked); updateLink() }
