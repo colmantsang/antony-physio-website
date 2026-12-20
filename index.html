@@ -295,7 +295,7 @@ dialog textarea{min-height:88px;resize:vertical}
 
 <script id="data" type="application/json">
 [
-{"id":1,"n":"Chin tuck","a":"Neck","l":"Beginner","d":"2 sets of 10, hold 5 sec","s":["Sit or stand tall with shoulders relaxed.","Gently draw your chin straight back, making a double chin.","Hold, then slowly relax."],"c":["Keep your eyes level, do not nod down.","Move only your head, not your shoulders."],"v":"","f":""},
+{"id":1,"n":"Chin tuck","a":"Neck","l":"Beginner","d":"2 sets of 10, hold 5 sec","s":["Sit or stand tall with shoulders relaxed.","Gently draw your chin straight back, making a double chin.","Hold, then slowly relax."],"c":["Keep your eyes level, do not nod down.","Move only your head, not your shoulders."],"v":"videos/chin-tuck.mp4","f":""},
 {"id":2,"n":"Upper trapezius stretch","a":"Neck","l":"Beginner","d":"3 holds of 30 sec each side","s":["Sit tall and hold the edge of the chair with your right hand.","Tilt your left ear toward your left shoulder.","Use your left hand to add light pressure if comfortable."],"c":["Keep the shoulder you are stretching down.","Breathe slowly through the stretch."],"v":"","f":""},
 {"id":3,"n":"Shoulder blade squeeze","a":"Shoulder","l":"Beginner","d":"2 sets of 12, hold 3 sec","s":["Sit or stand with arms by your sides.","Squeeze your shoulder blades back and down.","Hold, then release slowly."],"c":["Do not shrug toward your ears.","Keep your ribs down, avoid arching your back."],"v":"","f":""},
 {"id":4,"n":"Band external rotation","a":"Shoulder","l":"Intermediate","d":"3 sets of 12","s":["Hold a resistance band with elbows bent to 90 degrees at your sides.","Rotate your forearms outward, stretching the band.","Return slowly to the start."],"c":["Keep elbows tucked against your sides.","Slow on the way back in."],"v":"","f":""},
@@ -342,7 +342,9 @@ function readHash(){
 }
 
 function video(v){
-  if (!v || !/^https:\/\//i.test(v)) return '<div class="novid">Video coming soon</div>';
+  const local = /^videos\/[\w.-]+\.(mp4|webm|mov)$/i.test(v || '');
+  if (!v || (!local && !/^https:\/\//i.test(v))) return '<div class="novid">Video coming soon</div>';
+  if (local) return `<div class="vid"><video src="${esc(v)}" controls preload="metadata" playsinline></video></div>`;
   let u; try { u = new URL(v) } catch(e){ return '<div class="novid">Video coming soon</div>' }
   const h = u.hostname.replace(/^www\.|^m\./,'');
   let id = null, tall = false;
@@ -500,7 +502,7 @@ $('frm').addEventListener('submit', e => {
   e.preventDefault();
   const lines = t => t.split('\n').map(s => s.trim()).filter(Boolean);
   const v = $('fV').value.trim();
-  if (v && !/^https:\/\//i.test(v)) { $('fErr').textContent = 'The video link must start with https://'; $('fErr').classList.remove('hidden'); return }
+  if (v && !/^https:\/\//i.test(v) && !/^videos\/[\w.-]+\.(mp4|webm|mov)$/i.test(v)) { $('fErr').textContent = 'The video link must start with https://'; $('fErr').classList.remove('hidden'); return }
   const rec = { n: $('fN').value.trim(), a: $('fA').value.trim(), l: $('fL').value, d: $('fD').value.trim(), s: lines($('fS').value), c: lines($('fC').value), v, f: '' };
   if (!rec.n || !rec.a) { $('fErr').textContent = 'Name and body area are needed.'; $('fErr').classList.remove('hidden'); return }
   if (list === base) list = base.map(x => ({...x}));
