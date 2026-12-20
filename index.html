@@ -108,27 +108,6 @@ footer button.linkish:hover{color:var(--fg)}
 .edit .msg{flex:1 1 220px;font-size:14px;color:var(--mfg)}
 .linkout{display:flex;gap:8px;flex:1 1 100%;flex-wrap:wrap}
 .linkout input{flex:1 1 260px;font-size:14px;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--input);background:var(--muted);color:var(--fg)}
-.lib{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
-@media(min-width:900px){.lib{grid-template-columns:300px minmax(0,1fr);gap:32px}.bodybox{position:sticky;top:80px;align-self:start}}
-.bodybox{border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--card)}
-@media(max-width:899px){.bodybox svg{max-width:300px;margin:0 auto}}
-.bodybox svg{display:block;width:100%;height:auto}
-.bodycap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;margin-top:8px;font-size:14px;font-weight:500}
-#bodyLabel{color:var(--mfg)}#bodyLabel.on{color:var(--fg)}
-.fig .o{fill:none;stroke:var(--border);stroke-linecap:round;stroke-linejoin:round}
-.fig .f{fill:none;stroke:var(--muted);stroke-linecap:round;stroke-linejoin:round}
-.fig .sf{fill:var(--muted);stroke:var(--border);stroke-width:2}
-.fig text{fill:var(--mfg);font-size:17px;font-weight:500;text-anchor:middle;font-family:inherit}
-.hs{cursor:pointer;outline:none}
-.hs .zone{fill:var(--fg);fill-opacity:0;transition:fill-opacity .15s}
-.hs .dot{fill:var(--bg);stroke:var(--mfg);stroke-width:2;transition:all .15s}
-.hs:hover .zone,.hs:focus-visible .zone{fill-opacity:.1}
-.hs:hover .dot,.hs:focus-visible .dot{stroke:var(--fg)}
-.hs:focus-visible .zone{stroke:var(--ring);stroke-width:2}
-.hs.on .zone{fill-opacity:.16}
-.hs.on .dot{fill:var(--fg);stroke:var(--fg)}
-.hs.none{cursor:default;opacity:.35}
-.hs.none:hover .zone{fill-opacity:0}
 .hidden{display:none!important}
 .prog .hero{display:none}.prog .alert{margin-top:28px}
 dialog{border:1px solid var(--border);border-radius:12px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--fg);box-shadow:0 20px 50px -12px rgba(0,0,0,.35)}
@@ -189,12 +168,6 @@ dialog textarea{min-height:88px;resize:vertical}
       <button class="btn line sm" type="button" id="showAll">Show all exercises</button>
     </div>
     <div class="shead" id="libHead"><h2>Exercise library</h2></div>
-    <div class="lib" id="lib">
-    <aside class="bodybox" id="bodyBox" aria-label="Choose a body area">
-      <svg id="bodySvg" viewBox="0 0 440 440" role="group" aria-label="Body diagram, front and back. Select an area to filter exercises."></svg>
-      <div class="bodycap"><span id="bodyLabel">Tap a body area to filter</span><button type="button" class="btn ghost sm hidden" id="bodyClear">Show all</button></div>
-    </aside>
-    <div class="libmain">
     <div id="filters">
       <div class="tools">
         <input id="q" type="search" placeholder="Search exercises, e.g. shoulder or squat" aria-label="Search exercises">
@@ -203,8 +176,6 @@ dialog textarea{min-height:88px;resize:vertical}
     </div>
     <p class="count" id="count" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
-    </div>
-    </div>
   </div>
 </main>
 
@@ -404,11 +375,7 @@ function render(){
   document.body.classList.toggle('prog', !!program);
   const areas = [...new Set(list.map(x => x.a).filter(Boolean))];
   if (area && !areas.includes(area)) area = '';
-  const mapped = new Set([...SPOTS.front, ...SPOTS.back].map(x => x[0]));
-  const extra = areas.filter(a => !mapped.has(a));
-  $('chips').classList.toggle('hidden', !extra.length);
-  $('chips').innerHTML = (extra.length ? ['', ...extra] : []).map(a => `<button type="button" class="chip" data-a="${esc(a)}" aria-pressed="${a===area}">${a?esc(a):'All areas'}</button>`).join('');
-  paintBody(areas);
+  $('chips').innerHTML = ['', ...areas].map(a => `<button type="button" class="chip" data-a="${esc(a)}" aria-pressed="${a===area}">${a?esc(a):'All areas'}</button>`).join('');
   $('areas').innerHTML = areas.map(a => `<option value="${esc(a)}">`).join('');
 
   let rows;
@@ -416,13 +383,13 @@ function render(){
     const byId = new Map(list.map(x => [x.id, x]));
     rows = program.map(i => byId.get(i)).filter(Boolean);
     $('program').classList.remove('hidden');
-    $('filters').classList.add('hidden'); $('libHead').classList.add('hidden'); $('bodyBox').classList.add('hidden');
+    $('filters').classList.add('hidden'); $('libHead').classList.add('hidden');
     $('programInfo').textContent = rows.length
       ? `${rows.length} exercise${rows.length>1?'s':''} chosen for you by your physiotherapist.`
       : 'These exercises are no longer in the library. Please contact your physiotherapist.';
   } else {
     $('program').classList.add('hidden');
-    $('filters').classList.remove('hidden'); $('libHead').classList.remove('hidden'); $('bodyBox').classList.remove('hidden');
+    $('filters').classList.remove('hidden'); $('libHead').classList.remove('hidden');
     const q = $('q').value.trim().toLowerCase();
     rows = list.filter(x => (!area || x.a === area) &&
       (!q || [x.n, x.a, x.l, ...(x.s||[]), ...(x.c||[])].join(' ').toLowerCase().includes(q)));
@@ -462,47 +429,6 @@ function openForm(x){
   $('dlg').showModal(); $('fN').focus();
 }
 
-
-/* body diagram */
-const SPOTS = {
-  front: [['Neck',100,70,13],['Shoulder',62,90,15],['Shoulder',138,90,15],['Hip',80,206,16],['Hip',120,206,16],['Knee',79,300,15],['Knee',121,300,15],['Ankle',77,384,13],['Ankle',123,384,13]],
-  back: [['Neck',100,70,13],['Shoulder',62,90,15],['Shoulder',138,90,15],['Lower back',100,176,22],['Hip',80,214,16],['Hip',120,214,16],['Knee',79,300,15],['Knee',121,300,15],['Ankle',77,384,13],['Ankle',123,384,13]]
-};
-function figure(x, side){
-  const limbs = 'M60 92 L44 166 L38 236 M140 92 L156 166 L162 236 M84 210 L80 300 L78 388 M116 210 L120 300 L122 388';
-  const torso = 'M66 80 C82 74 118 74 134 80 C144 84 148 92 146 104 L140 196 C140 208 132 216 120 216 L80 216 C68 216 60 208 60 196 L54 104 C52 92 56 84 66 80 Z';
-  const groups = {};
-  SPOTS[side].forEach(([a,cx,cy,r]) => (groups[a] = groups[a] || []).push([cx,cy,r]));
-  const hs = Object.entries(groups).map(([a,pts]) => `<g class="hs" data-a="${esc(a)}" tabindex="0" role="button" aria-label="${esc(a)}, ${side} view">${
-    pts.map(([cx,cy,r]) => `<circle class="zone" cx="${cx}" cy="${cy}" r="${r+9}"/>`).join('')}${
-    pts.map(([cx,cy]) => `<circle class="dot" cx="${cx}" cy="${cy}" r="5"/>`).join('')}<title>${esc(a)}</title></g>`).join('');
-  return `<g class="fig" transform="translate(${x} 0)">
-    <path class="o" d="${limbs}" stroke-width="24"/><path class="o" d="M92 58 L92 78 M108 58 L108 78" stroke-width="2"/>
-    <path class="sf" d="${torso}"/><rect class="sf" x="90" y="56" width="20" height="26" rx="8"/>
-    <path class="f" d="${limbs}" stroke-width="20"/>
-    <ellipse class="sf" cx="72" cy="398" rx="15" ry="7"/><ellipse class="sf" cx="128" cy="398" rx="15" ry="7"/>
-    <circle class="sf" cx="100" cy="36" r="22"/>
-    ${side==='back' ? '<path d="M100 92 L100 196" stroke="var(--border)" stroke-width="2" stroke-dasharray="3 5"/>' : ''}
-    ${hs}
-    <text x="100" y="430">${side==='front'?'Front':'Back'}</text>
-  </g>`;
-}
-$('bodySvg').innerHTML = figure(10,'front') + figure(230,'back');
-function pickArea(a){ area = (area === a ? '' : a); render() }
-$('bodySvg').addEventListener('click', e => { const g = e.target.closest('.hs'); if (g && !g.classList.contains('none')) pickArea(g.dataset.a) });
-$('bodySvg').addEventListener('keydown', e => { const g = e.target.closest('.hs'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!g.classList.contains('none')) pickArea(g.dataset.a) } });
-$('bodyClear').addEventListener('click', () => { area = ''; render() });
-function paintBody(areas){
-  document.querySelectorAll('#bodySvg .hs').forEach(g => {
-    const a = g.dataset.a, has = areas.includes(a);
-    g.classList.toggle('on', a === area); g.classList.toggle('none', !has);
-    g.setAttribute('aria-pressed', a === area); g.setAttribute('aria-disabled', !has);
-  });
-  const n = list.filter(x => x.a === area).length;
-  $('bodyLabel').textContent = area ? `${area}: ${n} exercise${n===1?'':'s'}` : 'Tap a body area to filter';
-  $('bodyLabel').classList.toggle('on', !!area);
-  $('bodyClear').classList.toggle('hidden', !area);
-}
 /* events */
 $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; area = b.dataset.a; render() });
 $('q').addEventListener('input', render);
