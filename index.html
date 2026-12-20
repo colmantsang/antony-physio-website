@@ -171,10 +171,6 @@ dialog textarea{min-height:88px;resize:vertical}
     <div id="filters">
       <div class="tools">
         <input id="q" type="search" placeholder="Search exercises, e.g. shoulder or squat" aria-label="Search exercises">
-        <select id="lv" aria-label="Level">
-          <option value="">All levels</option>
-          <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
-        </select>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Body area"></div>
     </div>
@@ -395,8 +391,8 @@ function render(){
   } else {
     $('program').classList.add('hidden');
     $('filters').classList.remove('hidden'); $('libHead').classList.remove('hidden');
-    const q = $('q').value.trim().toLowerCase(), lv = $('lv').value;
-    rows = list.filter(x => (!area || x.a === area) && (!lv || x.l === lv) &&
+    const q = $('q').value.trim().toLowerCase();
+    rows = list.filter(x => (!area || x.a === area) &&
       (!q || [x.n, x.a, x.l, ...(x.s||[]), ...(x.c||[])].join(' ').toLowerCase().includes(q)));
   }
   $('count').textContent = program ? '' : `${rows.length} of ${list.length} exercises`;
@@ -437,7 +433,6 @@ function openForm(x){
 /* events */
 $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; area = b.dataset.a; render() });
 $('q').addEventListener('input', render);
-$('lv').addEventListener('change', render);
 addEventListener('hashchange', () => { render(); scrollTo({top: $('library').offsetTop - 10}) });
 $('showAll').addEventListener('click', () => { area = ''; history.pushState(null, '', siteBase()); render() });
 $('printBtn').addEventListener('click', () => { try { print() } catch(e){} });
