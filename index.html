@@ -355,9 +355,8 @@ function video(v){
 function card(x){
   const steps = (x.s||[]).map(t => `<li>${esc(t)}</li>`).join('');
   const cues = (x.c||[]).map(t => `<li>${esc(t)}</li>`).join('');
-  const lv = LEVELS.includes(x.l) ? x.l : 'Beginner';
   return `<article class="card${sel.has(x.id)?' sel':''}" data-id="${x.id}">
-    <div class="meta"><span class="tag">${esc(x.a)}</span><span class="tag lv-${lv}">${esc(lv)}</span></div>
+    <div class="meta"><span class="tag">${esc(x.a)}</span></div>
     <h3>${esc(x.n)}</h3>
     ${x.d ? `<div class="dose">${esc(x.d)}</div>` : ''}
     ${video(x.v)}
